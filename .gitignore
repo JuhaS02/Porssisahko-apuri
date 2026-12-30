@@ -1,0 +1,20 @@
+# Personal data and secrets – never commit these
+data/
+infra/envs/aws.tfvars
+*.tfvars.json
+.env
+
+# Terraform working files and state (state can contain secrets)
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/localstack_providers_override.tf
+# The lock file IS meant to be committed: infra/.terraform.lock.hcl
+
+# Build output
+build/
+*.zip
+out.json
+
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,9 @@
+data/
+build/
+infra/
+.git/
+.github/
+tests/
+docs/
+**/__pycache__/
+*.zip

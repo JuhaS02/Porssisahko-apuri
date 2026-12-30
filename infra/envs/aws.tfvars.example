@@ -1,0 +1,21 @@
+# Real AWS. Copy to envs/aws.tfvars (which is git-ignored) and fill in.
+#   terraform init
+#   terraform plan  -var-file=envs/aws.tfvars
+#   terraform apply -var-file=envs/aws.tfvars
+#   ...
+#   terraform destroy -var-file=envs/aws.tfvars   # remove everything again
+#
+# Read the "Oikeaan AWS:ään" section of docs/PILVI.md first (budget alarm!).
+
+aws_region = "eu-north-1"
+
+smtp_host     = "smtp.gmail.com"
+smtp_port     = 587
+smtp_security = "starttls"
+smtp_user     = "you@gmail.com"
+from_address  = "you@gmail.com"
+
+schedule_enabled = false # true = start sending every day
+
+# alarm_email       = "you@gmail.com"
+# github_repository = "your-github-name/porssisahko-apuri"

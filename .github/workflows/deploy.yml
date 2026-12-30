@@ -1,0 +1,35 @@
+# Deploy new code to the real AWS Lambda – only when started by hand
+# (Actions tab → Deploy → Run workflow). Does nothing until you have:
+#   1. applied the Terraform with github_repository = "owner/repo"
+#   2. set repository variables (Settings → Secrets and variables → Actions → Variables):
+#        AWS_DEPLOY_ROLE_ARN  = output github_deploy_role_arn
+#        AWS_REGION           = eu-north-1
+#        LAMBDA_FUNCTION_NAME = output function_name
+# No AWS keys are stored in GitHub: OIDC gives the run temporary credentials.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # allow requesting the OIDC token
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.AWS_DEPLOY_ROLE_ARN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/build_lambda.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: >
+          aws lambda update-function-code
+          --function-name "${{ vars.LAMBDA_FUNCTION_NAME }}"
+          --zip-file fileb://build/lambda.zip

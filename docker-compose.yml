@@ -1,0 +1,56 @@
+# Local practice environment – everything runs on your own machine, no costs.
+#
+#   docker compose up -d mailpit           # fake mail server, inbox at http://localhost:8025
+#   docker compose run --rm app            # run the daily job once in a container
+#   docker compose --profile aws up -d     # + LocalStack (AWS emulator), needs LOCALSTACK_AUTH_TOKEN
+#
+# Tip: pin exact image versions (e.g. axllent/mailpit:v1.x.y) once things work,
+# so the environment doesn't change under you.
+
+name: porssisahko
+
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025" # web inbox
+      - "1025:1025" # SMTP
+    networks: [porssi]
+
+  app:
+    build: .
+    # --force: send even if tomorrow's prices aren't out yet (handy for testing)
+    command: ["--send-now", "--force"]
+    environment:
+      PORSSI_SMTP_HOST: mailpit
+      PORSSI_SMTP_PORT: "1025"
+      PORSSI_SMTP_SECURITY: none
+      PORSSI_SMTP_USER: ""
+      PORSSI_FROM_ADDRESS: apuri@example.test
+    volumes:
+      # Example subscribers, read-only. The container's own state stays inside it,
+      # so test runs never interfere with your desktop app's real daily email.
+      - ./examples/subscribers.example.json:/data/subscribers.json:ro
+    depends_on: [mailpit]
+    networks: [porssi]
+    profiles: ["job"] # only started with `docker compose run app`
+
+  localstack:
+    image: localstack/localstack:latest
+    profiles: ["aws"]
+    ports:
+      - "4566:4566"
+    environment:
+      # Free "Hobby" account token from app.localstack.cloud (non-commercial use).
+      # Set it in your shell first, e.g. PowerShell: $env:LOCALSTACK_AUTH_TOKEN = "..."
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:-}
+      # Lambda functions run as sibling containers; put them on our network so
+      # they can reach the "mailpit" container.
+      LAMBDA_DOCKER_NETWORK: porssi-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [porssi]
+
+networks:
+  porssi:
+    name: porssi-net

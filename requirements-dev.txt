@@ -1,0 +1,7 @@
+# For running the tests and the cloud tooling locally.
+-r requirements.txt
+pytest>=8
+boto3>=1.34
+moto[s3,ssm]>=5
+terraform-local>=0.18   # `tflocal` – Terraform pointed at LocalStack
+awscli-local>=0.22      # `awslocal` – AWS CLI pointed at LocalStack (needs the AWS CLI)

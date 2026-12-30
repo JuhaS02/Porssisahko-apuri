@@ -1,0 +1,32 @@
+{
+  "subscribers": [
+    {
+      "name": "Testi Tilaaja",
+      "email": "testi@example.test",
+      "active": true,
+      "language": "fi",
+      "cheap_hours": 4,
+      "expensive_hours": 4,
+      "window_hours": 3,
+      "low_threshold": null,
+      "high_threshold": null,
+      "include_tomorrow": true,
+      "notes": "Esimerkkitilaaja paikallisia testejä varten",
+      "id": "demo0001"
+    },
+    {
+      "name": "Test Subscriber",
+      "email": "test.en@example.test",
+      "active": true,
+      "language": "en",
+      "cheap_hours": 3,
+      "expensive_hours": 5,
+      "window_hours": 4,
+      "low_threshold": 2.0,
+      "high_threshold": 15.0,
+      "include_tomorrow": true,
+      "notes": "English example",
+      "id": "demo0002"
+    }
+  ]
+}
